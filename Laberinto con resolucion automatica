@@ -1,0 +1,125 @@
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+const int N = 16;
+
+struct Nodo {
+    int x, y;
+};
+
+char lab[N][N];
+bool visitado[N][N];
+Nodo padre[N][N];
+
+int dx[4] = { -1,1,0,0 };
+int dy[4] = { 0,0,-1,1 };
+
+bool dentro(int x, int y) {
+    return x >= 0 && x < N && y >= 0 && y < N;
+}
+
+void generarLaberinto() {
+
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+
+            if (rand() % 3 == 0)
+                lab[i][j] = 'X'; // pared
+            else
+                lab[i][j] = 'O'; // camino
+        }
+    }
+}
+
+bool resolver(int sx, int sy, int tx, int ty) {
+
+    queue<Nodo> q;
+    q.push({ sx,sy });
+    visitado[sx][sy] = true;
+
+    while (!q.empty()) {
+
+        Nodo a = q.front();
+        q.pop();
+
+        if (a.x == tx && a.y == ty)
+            return true;
+
+        for (int k = 0; k < 4; k++) {
+
+            int nx = a.x + dx[k];
+            int ny = a.y + dy[k];
+
+            if (dentro(nx, ny) && !visitado[nx][ny] && lab[nx][ny] != 'X') {
+
+                visitado[nx][ny] = true;
+                padre[nx][ny] = a;
+                q.push({ nx,ny });
+            }
+        }
+    }
+
+    return false;
+}
+
+void imprimir() {
+
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cout << lab[i][j] << " ";
+        }
+        cout << endl;
+    }
+}
+
+void mostrarCamino(int sx, int sy, int tx, int ty) {
+
+    vector<Nodo> camino;
+    Nodo actual = { tx,ty };
+
+    while (!(actual.x == sx && actual.y == sy)) {
+        camino.push_back(actual);
+        actual = padre[actual.x][actual.y];
+    }
+
+    camino.push_back({ sx,sy });
+
+    cout << "\nCoordenadas recorridas:\n";
+
+    for (int i = camino.size() - 1; i >= 0; i--) {
+        cout << "(" << camino[i].x << "," << camino[i].y << ")" << endl;
+    }
+}
+
+int main() {
+
+    srand(time(0));
+
+    generarLaberinto();
+
+    int sx = rand() % N;
+    int sy = rand() % N;
+
+    int tx = rand() % N;
+    int ty = rand() % N;
+
+    lab[sx][sy] = 'I';
+    lab[tx][ty] = 'T';
+
+    cout << "Laberinto generado:\n\n";
+    imprimir();
+
+    if (resolver(sx, sy, tx, ty)) {
+        mostrarCamino(sx, sy, tx, ty);
+    }
+    else {
+        cout << "\nNo se encontro camino\n";
+    }
+
+    return 0;
+}
